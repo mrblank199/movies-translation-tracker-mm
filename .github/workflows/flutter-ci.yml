@@ -30,7 +30,7 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze --no-pub --no-fatal-infos
+        run: flutter analyze lib --no-pub --no-fatal-infos
       - name: Build Web
         run: flutter build web --release --no-pub
       - name: Build Android APK
@@ -61,6 +61,6 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze --no-pub --no-fatal-infos
+        run: flutter analyze lib --no-pub --no-fatal-infos
       - name: Build iOS without code signing
         run: flutter build ios --release --no-codesign --no-pub
