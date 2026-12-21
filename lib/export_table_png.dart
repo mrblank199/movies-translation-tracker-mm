@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+import 'package:flutter/painting.dart';
 import 'export_file.dart';
 
 Future<String> exportTranslationTablePng({
@@ -17,27 +18,27 @@ Future<String> exportTranslationTablePng({
   const double padX = 14;
   const double padY = 13;
 
-  ui.TextPainter painter(String text, double size, ui.Color color, {bool bold = false, double maxWidth = 300}) {
-    return ui.TextPainter(
-      text: ui.TextSpan(
+  TextPainter painter(String text, double size, ui.Color color, {bool bold = false, double maxWidth = 300}) {
+    return TextPainter(
+      text: TextSpan(
         text: text,
-        style: ui.TextStyle(
+        style: TextStyle(
           color: color,
           fontSize: size,
-          fontWeight: bold ? ui.FontWeight.bold : ui.FontWeight.normal,
+          fontWeight: bold ? FontWeight.bold : FontWeight.normal,
         ),
       ),
-      textDirection: ui.TextDirection.ltr,
-      textAlign: ui.TextAlign.left,
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.left,
       maxLines: 3,
       ellipsis: '…',
     )..layout(maxWidth: maxWidth);
   }
 
-  final preparedRows = <List<ui.TextPainter>>[];
+  final preparedRows = <List<TextPainter>>[];
   final rowHeights = <double>[];
   for (final row in rows) {
-    final cells = <ui.TextPainter>[];
+    final cells = <TextPainter>[];
     double maxHeight = 0;
     for (var i = 0; i < headers.length; i++) {
       final value = i < row.length ? row[i] : '';
