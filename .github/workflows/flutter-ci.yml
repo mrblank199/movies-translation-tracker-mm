@@ -25,6 +25,8 @@ jobs:
           cache: true
       - name: Show toolchain
         run: flutter --version
+      - name: Generate Web platform project
+        run: flutter create --platforms=web --project-name movie_translation_tracker_mm .
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
