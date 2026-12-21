@@ -1,15 +1,18 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'export_file.dart';
 
 const supabaseUrl = 'https://afqovcbnfbcdybphvuqa.supabase.co';
-const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmcW92Y2JuZmJjZHlicGh2dXFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjk1ODUsImV4cCI6MjExMjY0NTU4NX0.1R-8BzkYB-s-3wtNpLM830hJFXLw53YA_X6O3r2B-VQ';
+const supabasePublishableKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmcW92Y2JuZmJjZHlicGh2dXFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjk1ODUsImV4cCI6MjExMjY0NTU4NX0.1R-8BzkYB-s-3wtNpLM830hJFXLw53YA_X6O3r2B-VQ';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+  await Supabase.initialize(
+    url: supabaseUrl,
+    // Legacy anon key is accepted here; replace with sb_publishable_... when available.
+    publishableKey: supabasePublishableKey,
+  );
   runApp(const TrackerApp());
 }
 
@@ -67,7 +70,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
     try {
       final row = await db.from('app_settings').select('rate_per_line').eq('id', 1).maybeSingle();
       if (row != null && mounted) setState(() => rate = (num.tryParse('${row['rate_per_line']}') ?? 10).toDouble());
-    } catch (e) { message('တစ်ကြောင်းနှုန်း ရယူ၍မရပါ။ ${e}'); }
+    } catch (e) { message('တစ်ကြောင်းနှုန်း ရယူ၍မရပါ။ $e'); }
   }
 
   Future<void> _loadWeek() async {
@@ -81,7 +84,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
       setState(() { entries = List<Map<String, dynamic>>.from(rows); loading = false; });
     } catch (e) {
       if (!mounted) return;
-      setState(() { loading = false; error = '${e}'; });
+      setState(() { loading = false; error = '$e'; });
     }
   }
 
@@ -113,7 +116,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
       if (!mounted) return;
       setState(() => rate = value);
       message('တစ်ကြောင်းနှုန်း ပြင်ဆင်ပြီးပါပြီ။');
-    } catch (e) { message('သိမ်းဆည်း၍မရပါ။ ${e}'); }
+    } catch (e) { message('သိမ်းဆည်း၍မရပါ။ $e'); }
   }
 
   Future<void> _add() async {
@@ -161,7 +164,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
       });
       message('စာရင်းသိမ်းဆည်းပြီးပါပြီ။');
       await _loadWeek();
-    } catch (e) { message('စာရင်းသိမ်းဆည်း၍မရပါ။ ${e}'); }
+    } catch (e) { message('စာရင်းသိမ်းဆည်း၍မရပါ။ $e'); }
     finally { movie.dispose(); lines.dispose(); trans.dispose(); }
   }
 
@@ -179,7 +182,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
       await db.from('movie_translations').delete().eq('id', item['id']);
       message('စာရင်းဖျက်ပြီးပါပြီ။');
       await _loadWeek();
-    } catch (e) { message('ဖျက်၍မရပါ။ ${e}'); }
+    } catch (e) { message('ဖျက်၍မရပါ။ $e'); }
   }
 
   String _pad(String s, int w) => s.length >= w ? s : s + (' ' * (w - s.length));
@@ -206,7 +209,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
       final savedLocation = await saveAndShareTextFile(name, out.toString());
       if (!mounted) return;
       message(savedLocation);
-    } catch (e) { message('ဖိုင်ထုတ်၍မရပါ။ ${e}'); }
+    } catch (e) { message('ဖိုင်ထုတ်၍မရပါ။ $e'); }
     finally { if (mounted) setState(() => exporting = false); }
   }
 
@@ -222,7 +225,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
     body: RefreshIndicator(onRefresh: _loadWeek, child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 100), children: [
       _weekSelector(), const SizedBox(height: 14), _summary(), const SizedBox(height: 18),
       Row(children: [const Text('ဘာသာပြန်စာရင်း', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const Spacer(), Text('${entries.length} ခု', style: TextStyle(color: Colors.grey))]),
+        const Spacer(), Text('${entries.length} ခု', style: const TextStyle(color: Colors.grey))]),
       const SizedBox(height: 10),
       if (loading) const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
       else if (error != null) _empty(Icons.cloud_off_outlined, 'ဒေတာရယူ၍မရပါ', error!, action: TextButton.icon(onPressed: _loadWeek, icon: const Icon(Icons.refresh), label: const Text('ပြန်ကြိုးစားမည်')))
