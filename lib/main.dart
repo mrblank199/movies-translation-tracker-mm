@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'export_file.dart';
+import 'export_table_png.dart';
 
 const supabaseUrl = 'https://jufjdqtfabtanqtnigpb.supabase.co';
 const supabasePublishableKey = 'sb_publishable_PCildOEbdqWmO-HLg_NX3A_4OuJBaNT';
@@ -43,7 +44,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
   DateTime rangeEnd = _monday(DateTime.now()).add(const Duration(days: 6));
   List<Map<String, dynamic>> entries = [];
   double rate = 10;
-  bool loading = true, exporting = false;
+  bool loading = true, exporting = false, exportingPng = false;
   String? error;
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -209,6 +210,32 @@ class _WeeklyPageState extends State<WeeklyPage> {
   }
 
   String _pad(String s, int w) => s.length >= w ? s : s + (' ' * (w - s.length));
+
+  Future<void> _exportPng() async {
+    if (exportingPng) return;
+    setState(() => exportingPng = true);
+    try {
+      final savedLocation = await exportTranslationTablePng(
+        title: 'ဇာတ်ကားဘာသာပြန် စာရင်း',
+        dateRange: '${iso(rangeStart)} မှ ${iso(rangeEnd)}',
+        rate: money(rate),
+        rows: entries.map((e) => <String>[
+          '${e['entry_date'] ?? ''}',
+          '${e['movie_name'] ?? ''}',
+          '${e['lines_count'] ?? 0}',
+          '${money(num.tryParse('${e['fee']}') ?? 0)} Ks',
+          '${e['trans_name'] ?? ''}',
+        ]).toList(),
+        total: '${money(weeklyTotal)} Ks',
+      );
+      if (!mounted) return;
+      message(savedLocation);
+    } catch (e) {
+      message('PNG ပုံထုတ်၍မရပါ။ $e');
+    } finally {
+      if (mounted) setState(() => exportingPng = false);
+    }
+  }
 
   Future<void> _export() async {
     if (exporting) return;
