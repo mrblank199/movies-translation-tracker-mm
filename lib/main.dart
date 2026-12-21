@@ -92,6 +92,21 @@ class _WeeklyPageState extends State<WeeklyPage> {
     await _loadWeek();
   }
 
+  Future<void> _pickWeek() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: weekStart,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+      helpText: 'ရက်စွဲရွေးပါ (ထိုရက်ပါဝင်သော တစ်ပတ်စာကို ပြမည်)',
+      cancelText: 'မလုပ်တော့ပါ',
+      confirmText: 'ရွေးမည်',
+    );
+    if (picked == null) return;
+    setState(() => weekStart = _monday(picked));
+    await _loadWeek();
+  }
+
   Future<void> _settings() async {
     final c = TextEditingController(text: money(rate));
     final key = GlobalKey<FormState>();
@@ -241,7 +256,18 @@ class _WeeklyPageState extends State<WeeklyPage> {
       Expanded(child: Column(children: [
         const Text('ရွေးချယ်ထားသော ရက်သတ္တပတ်', style: TextStyle(fontSize: 12, color: Colors.black54)),
         const SizedBox(height: 3),
-        Text('${iso(weekStart)}  ~  ${iso(weekEnd)}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+        InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: _pickWeek,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
+              Text('${iso(weekStart)}  ~  ${iso(weekEnd)}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(width: 6),
+              const Icon(Icons.calendar_month, size: 17),
+            ]),
+          ),
+        ),
       ])),
       IconButton(tooltip: 'နောက်တစ်ပတ်', onPressed: () => _moveWeek(1), icon: const Icon(Icons.chevron_right)),
     ]),
