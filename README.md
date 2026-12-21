@@ -1,0 +1,19 @@
+# Movie Translation Tracker (Myanmar)
+
+မြန်မာဘာသာဖြင့် တစ်ပတ်စာ ဇာတ်ကားဘာသာပြန်ခ ကျသင့်ငွေ စာရင်းသွင်းရန် Flutter app ဖြစ်သည်။
+
+## FlutLab မှာ ဖွင့်ရန်
+1. FlutLab ကိုဖွင့်ပြီး **Import Project → GitHub** ကိုရွေးပါ။
+2. `https://github.com/mrblank199/movies-translation-tracker-mm` ကိုထည့်ပြီး Import လုပ်ပါ။ ပြီးလျှင် **Pub get** ကိုနှိပ်ပါ။
+3. **Run** ဖြင့် စမ်းသပ်ပြီး Android **Build APK** ကိုနှိပ်ပါ။
+
+## ပါဝင်သည့်လုပ်ဆောင်ချက်များ
+- တနင်္လာမှ တနင်္ဂနွေအထိ ရက်သတ္တပတ်အလိုက် စာရင်းကြည့်ခြင်း
+- Supabase မှ တစ်ကြောင်းနှုန်း ရယူ/ပြင်ဆင်ခြင်း
+- ဇာတ်ကားစာရင်းထည့်ခြင်း၊ ဖျက်ခြင်းနှင့် အပတ်စဉ် စုစုပေါင်းတွက်ချက်ခြင်း
+- ရွေးထားသည့်အပတ်ကို UTF-8 မြန်မာစာ `.txt` အဖြစ်ထုတ်ပြီး Share လုပ်ခြင်း
+
+## Supabase
+လက်ရှိ `lib/main.dart` ထဲတွင် သတ်မှတ်ထားသော Project URL နှင့် anon public key ကို အသုံးပြုသည်။ `public.movie_translations` နှင့် `public.app_settings` (id = 1, rate_per_line) ဇယားများ၊ RLS policies နှင့် anon role permissions ရှိရန်လိုသည်။
+
+ဖိုင်ထုတ်ရာတွင် `/storage/emulated/0/Download/translator table/` သို့သိမ်းရန် ကြိုးစားပြီး မရပါက app documents အတွင်းရှိ `translator table` folder သို့ fallback လုပ်သည်။
