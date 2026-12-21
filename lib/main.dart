@@ -1,12 +1,8 @@
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:cross_file/cross_file.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'export_file.dart';
 
 const supabaseUrl = 'https://afqovcbnfbcdybphvuqa.supabase.co';
 const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmcW92Y2JuZmJjZHlicGh2dXFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjk1ODUsImV4cCI6MjExMjY0NTU4NX0.1R-8BzkYB-s-3wtNpLM830hJFXLw53YA_X6O3r2B-VQ';
@@ -206,25 +202,10 @@ class _WeeklyPageState extends State<WeeklyPage> {
         out.writeln('${_pad(date, 12)} | ${_pad(title, 24)} | ${_pad(count, 7)} | ${_pad('$fee Ks', 14)} | $trans');
       }
       out..writeln('-' * 90)..writeln('တစ်ပတ်စာ စုစုပေါင်း ကျသင့်ငွေ: ${money(weeklyTotal)} Ks');
-      final bytes = Uint8List.fromList(utf8.encode(out.toString()));
       final name = 'translation_${iso(weekStart)}_to_${iso(weekEnd)}.txt';
-      Directory folder;
-      try {
-        final downloads = Directory('/storage/emulated/0/Download/translator table');
-        await downloads.create(recursive: true);
-        final probe = File('${downloads.path}/.$name.probe');
-        await probe.writeAsBytes(bytes, flush: true); await probe.delete();
-        folder = downloads;
-      } catch (_) {
-        final docs = await getApplicationDocumentsDirectory();
-        folder = Directory('${docs.path}/translator table');
-        await folder.create(recursive: true);
-      }
-      final file = File('${folder.path}/$name');
-      await file.writeAsBytes(bytes, flush: true);
+      final savedLocation = await saveAndShareTextFile(name, out.toString());
       if (!mounted) return;
-      message('ဖိုင်သိမ်းဆည်းပြီးပါပြီ။\n${file.path}');
-      await Share.shareXFiles([XFile(file.path, mimeType: 'text/plain')], text: 'ဇာတ်ကားဘာသာပြန် စာရင်း (တစ်ပတ်စာ)');
+      message(savedLocation);
     } catch (e) { message('ဖိုင်ထုတ်၍မရပါ။ ${e}'); }
     finally { if (mounted) setState(() => exporting = false); }
   }
