@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:cross_file/cross_file.dart';
 
 Future<String> saveAndShareTextFile(String name, String text) async {
   final bytes = Uint8List.fromList(utf8.encode(text));
