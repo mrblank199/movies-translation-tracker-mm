@@ -11,10 +11,10 @@ permissions:
   contents: read
 
 jobs:
-  android:
-    name: Android analyze and APK build
+  android-and-web:
+    name: Analyze, Web build, and Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,13 +29,21 @@ jobs:
         run: flutter pub get
       - name: Analyze
         run: flutter analyze --no-pub
-      - name: Build release APK
+      - name: Build Web
+        run: flutter build web --release --no-pub
+      - name: Build Android APK
         run: flutter build apk --release --no-pub
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: movie-translation-tracker-android
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
 
   ios:
-    name: iOS analyze and build
+    name: Generate iOS project, analyze, and build
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,8 +52,10 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Generate missing iOS platform scaffolding
-        run: flutter create --platforms=ios --org com.mrblank199 --project-name movie_translation_tracker_mm .
+      - name: Generate a clean iOS platform project
+        run: |
+          rm -rf ios
+          flutter create --platforms=ios --org com.mrblank199 --project-name movie_translation_tracker_mm .
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
