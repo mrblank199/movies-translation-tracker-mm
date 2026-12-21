@@ -39,7 +39,8 @@ class WeeklyPage extends StatefulWidget {
 
 class _WeeklyPageState extends State<WeeklyPage> {
   final db = Supabase.instance.client;
-  DateTime weekStart = _monday(DateTime.now());
+  DateTime rangeStart = _monday(DateTime.now());
+  DateTime rangeEnd = _monday(DateTime.now()).add(const Duration(days: 6));
   List<Map<String, dynamic>> entries = [];
   double rate = 10;
   bool loading = true, exporting = false;
@@ -50,7 +51,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
     final x = _day(d);
     return x.subtract(Duration(days: x.weekday - DateTime.monday));
   }
-  DateTime get weekEnd => weekStart.add(const Duration(days: 6));
+  Duration get selectedRangeLength => rangeEnd.difference(rangeStart) + const Duration(days: 1);
   String iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
   String money(num n) => n.toStringAsFixed(0);
   num get weeklyTotal => entries.fold<num>(0, (s, e) => s + (num.tryParse('${e['fee']}') ?? 0));
@@ -77,7 +78,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
     try {
       final rows = await db.from('movie_translations')
         .select('id,entry_date,movie_name,lines_count,fee,trans_name,created_at')
-        .gte('entry_date', iso(weekStart)).lte('entry_date', iso(weekEnd))
+        .gte('entry_date', iso(rangeStart)).lte('entry_date', iso(rangeEnd))
         .order('entry_date').order('id');
       if (!mounted) return;
       setState(() { entries = List<Map<String, dynamic>>.from(rows); loading = false; });
@@ -87,23 +88,31 @@ class _WeeklyPageState extends State<WeeklyPage> {
     }
   }
 
-  Future<void> _moveWeek(int n) async {
-    setState(() => weekStart = weekStart.add(Duration(days: n * 7)));
+  Future<void> _moveRange(int direction) async {
+    setState(() {
+      final shift = Duration(days: selectedRangeLength.inDays * direction);
+      rangeStart = rangeStart.add(shift);
+      rangeEnd = rangeEnd.add(shift);
+    });
     await _loadWeek();
   }
 
-  Future<void> _pickWeek() async {
-    final picked = await showDatePicker(
+  Future<void> _pickDateRange() async {
+    final picked = await showDateRangePicker(
       context: context,
-      initialDate: weekStart,
+      initialDateRange: DateTimeRange(start: rangeStart, end: rangeEnd),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      helpText: 'ရက်စွဲရွေးပါ (ထိုရက်ပါဝင်သော တစ်ပတ်စာကို ပြမည်)',
+      helpText: 'စတင်ရက်နှင့် ဆုံးရက် ရွေးချယ်ပါ',
       cancelText: 'မလုပ်တော့ပါ',
-      confirmText: 'ရွေးမည်',
+      confirmText: 'အသုံးပြုမည်',
+      saveText: 'အသုံးပြုမည်',
     );
     if (picked == null) return;
-    setState(() => weekStart = _monday(picked));
+    setState(() {
+      rangeStart = _day(picked.start);
+      rangeEnd = _day(picked.end);
+    });
     await _loadWeek();
   }
 
@@ -206,8 +215,8 @@ class _WeeklyPageState extends State<WeeklyPage> {
     setState(() => exporting = true);
     try {
       final out = StringBuffer()
-        ..writeln('ဇာတ်ကားဘာသာပြန် စာရင်း (တစ်ပတ်စာ)')
-        ..writeln('ရက်စွဲ: ${iso(weekStart)} ~ ${iso(weekEnd)}')
+        ..writeln('ဇာတ်ကားဘာသာပြန် စာရင်း (ရွေးချယ်ထားသောကာလ)')
+        ..writeln('ရက်စွဲ: ${iso(rangeStart)} ~ ${iso(rangeEnd)}')
         ..writeln('တစ်ကြောင်းနှုန်း: ${money(rate)} Ks')
         ..writeln()
         ..writeln('နေ့ရက် | ဇာတ်ကားအမည် | Lines | ကျသင့်ငွေ | Trans Name')
@@ -218,8 +227,8 @@ class _WeeklyPageState extends State<WeeklyPage> {
         final trans = '${e['trans_name'] ?? ''}';
         out.writeln('${_pad(date, 12)} | ${_pad(title, 24)} | ${_pad(count, 7)} | ${_pad('$fee Ks', 14)} | $trans');
       }
-      out..writeln('-' * 90)..writeln('တစ်ပတ်စာ စုစုပေါင်း ကျသင့်ငွေ: ${money(weeklyTotal)} Ks');
-      final name = 'translation_${iso(weekStart)}_to_${iso(weekEnd)}.txt';
+      out..writeln('-' * 90)..writeln('ရွေးချယ်ထားသောကာလ စုစုပေါင်း ကျသင့်ငွေ: ${money(weeklyTotal)} Ks');
+      final name = 'translation_${iso(rangeStart)}_to_${iso(rangeEnd)}.txt';
       final savedLocation = await saveAndShareTextFile(name, out.toString());
       if (!mounted) return;
       message(savedLocation);
@@ -232,44 +241,44 @@ class _WeeklyPageState extends State<WeeklyPage> {
     appBar: AppBar(title: const Text('ဇာတ်ကားဘာသာပြန် စာရင်း', style: TextStyle(fontWeight: FontWeight.bold)),
       actions: [
         IconButton(tooltip: 'နှုန်းထားပြင်ဆင်ရန်', onPressed: _settings, icon: const Icon(Icons.settings_outlined)),
-        IconButton(tooltip: 'တစ်ပတ်စာ ဖိုင်ထုတ်ရန်', onPressed: exporting ? null : _export,
+        IconButton(tooltip: 'ရွေးထားသောကာလ ဖိုင်ထုတ်ရန်', onPressed: exporting ? null : _export,
           icon: exporting ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_outlined)),
       ]),
     floatingActionButton: FloatingActionButton.extended(onPressed: _add, icon: const Icon(Icons.add), label: const Text('အသစ်ထည့်ရန်')),
     body: RefreshIndicator(onRefresh: _loadWeek, child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 100), children: [
-      _weekSelector(), const SizedBox(height: 14), _summary(), const SizedBox(height: 18),
+      _dateRangeSelector(), const SizedBox(height: 14), _summary(), const SizedBox(height: 18),
       Row(children: [const Text('ဘာသာပြန်စာရင်း', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const Spacer(), Text('${entries.length} ခု', style: const TextStyle(color: Colors.grey))]),
       const SizedBox(height: 10),
       if (loading) const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
       else if (error != null) _empty(Icons.cloud_off_outlined, 'ဒေတာရယူ၍မရပါ', error!, action: TextButton.icon(onPressed: _loadWeek, icon: const Icon(Icons.refresh), label: const Text('ပြန်ကြိုးစားမည်')))
-      else if (entries.isEmpty) _empty(Icons.receipt_long_outlined, 'ဒီတစ်ပတ်အတွက် စာရင်းမရှိသေးပါ', 'အသစ်ထည့်ရန် ခလုတ်ကိုနှိပ်ပါ။')
+      else if (entries.isEmpty) _empty(Icons.receipt_long_outlined, 'ဒီရက်အပိုင်းအခြားအတွက် စာရင်းမရှိသေးပါ', 'အသစ်ထည့်ရန် ခလုတ်ကိုနှိပ်ပါ။')
       else ...entries.map(_entryCard),
     ])),
   );
 
-  Widget _weekSelector() => Container(
+  Widget _dateRangeSelector() => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
     child: Row(children: [
-      IconButton(tooltip: 'ယခင်တစ်ပတ်', onPressed: () => _moveWeek(-1), icon: const Icon(Icons.chevron_left)),
+      IconButton(tooltip: 'ယခင်ကာလ', onPressed: () => _moveRange(-1), icon: const Icon(Icons.chevron_left)),
       Expanded(child: Column(children: [
-        const Text('ရွေးချယ်ထားသော ရက်သတ္တပတ်', style: TextStyle(fontSize: 12, color: Colors.black54)),
+        const Text('စတင်ရက်မှ ဆုံးရက်အထိ ရွေးချယ်ပါ', style: TextStyle(fontSize: 12, color: Colors.black54)),
         const SizedBox(height: 3),
         InkWell(
           borderRadius: BorderRadius.circular(8),
-          onTap: _pickWeek,
+          onTap: _pickDateRange,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-              Text('${iso(weekStart)}  ~  ${iso(weekEnd)}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text('${iso(rangeStart)}  မှ  ${iso(rangeEnd)}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(width: 6),
               const Icon(Icons.calendar_month, size: 17),
             ]),
           ),
         ),
       ])),
-      IconButton(tooltip: 'နောက်တစ်ပတ်', onPressed: () => _moveWeek(1), icon: const Icon(Icons.chevron_right)),
+      IconButton(tooltip: 'နောက်ကာလ', onPressed: () => _moveRange(1), icon: const Icon(Icons.chevron_right)),
     ]),
   );
 
@@ -281,7 +290,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
       const SizedBox(height: 4),
       Text('1 Line = ${money(rate)} Ks', style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
       const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Divider(color: Colors.white30, height: 1)),
-      const Text('တစ်ပတ်စာ စုစုပေါင်း ကျသင့်ငွေ', style: TextStyle(color: Colors.white70, fontSize: 13)),
+      const Text('ရွေးချယ်ထားသောကာလ စုစုပေါင်း ကျသင့်ငွေ', style: TextStyle(color: Colors.white70, fontSize: 13)),
       const SizedBox(height: 4),
       Text('${money(weeklyTotal)} Ks', style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
     ]),
