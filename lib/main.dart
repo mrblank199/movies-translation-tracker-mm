@@ -268,6 +268,8 @@ class _WeeklyPageState extends State<WeeklyPage> {
     appBar: AppBar(title: const Text('ဇာတ်ကားဘာသာပြန် စာရင်း', style: TextStyle(fontWeight: FontWeight.bold)),
       actions: [
         IconButton(tooltip: 'နှုန်းထားပြင်ဆင်ရန်', onPressed: _settings, icon: const Icon(Icons.settings_outlined)),
+        IconButton(tooltip: 'ဇယားကို PNG ပုံထုတ်ရန်', onPressed: exportingPng ? null : _exportPng,
+          icon: exportingPng ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.image_outlined)),
         IconButton(tooltip: 'ရွေးထားသောကာလ ဖိုင်ထုတ်ရန်', onPressed: exporting ? null : _export,
           icon: exporting ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_outlined)),
       ]),
