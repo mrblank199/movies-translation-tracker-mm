@@ -10,3 +10,11 @@ Future<String> saveAndShareTextFile(String name, String text) async {
   );
   return 'Web မှ ဖိုင်မျှဝေရန် ပြင်ဆင်ပြီးပါပြီ။ Share သို့မဟုတ် Download ကို ရွေးပါ။';
 }
+
+Future<String> saveAndSharePngFile(String name, Uint8List bytes) async {
+  await Share.shareXFiles(
+    [XFile.fromData(bytes, name: name, mimeType: 'image/png')],
+    text: 'ဇာတ်ကားဘာသာပြန် စာရင်း',
+  );
+  return 'PNG ပုံကို Share သို့မဟုတ် Download လုပ်နိုင်ပါပြီ။';
+}
