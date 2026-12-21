@@ -1,0 +1,9 @@
+{
+  "name": "ဇာတ်ကားဘာသာပြန် စာရင်း",
+  "short_name": "Translation Tracker",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F4F7FC",
+  "theme_color": "#345D9D",
+  "description": "ဇာတ်ကားဘာသာပြန်စာရင်းနှင့် ကျသင့်ငွေတွက်ချက်ရန်။"
+}
