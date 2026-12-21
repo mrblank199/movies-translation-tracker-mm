@@ -3,14 +3,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'export_file.dart';
 
-const supabaseUrl = 'https://afqovcbnfbcdybphvuqa.supabase.co';
-const supabasePublishableKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmcW92Y2JuZmJjZHlicGh2dXFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjk1ODUsImV4cCI6MjExMjY0NTU4NX0.1R-8BzkYB-s-3wtNpLM830hJFXLw53YA_X6O3r2B-VQ';
+const supabaseUrl = 'https://jufjdqtfabtanqtnigpb.supabase.co';
+const supabasePublishableKey = 'sb_publishable_PCildOEbdqWmO-HLg_NX3A_4OuJBaNT';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(
     url: supabaseUrl,
-    // Legacy anon key is accepted here; replace with sb_publishable_... when available.
     publishableKey: supabasePublishableKey,
   );
   runApp(const TrackerApp());
